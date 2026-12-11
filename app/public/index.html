@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who throws a pick this weekend?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a sports desk ranking board, confident and quick to scan
+   IDEA: the stat sheet pinned up in a press box before kickoff
+   PICTURE: the ranked board itself, each QB a row with a big % and a turf-green meter
+   COLOUR and TYPE: turf green field, chalk white, one red "flag" accent; Oswald numerals + Inter
+   LAYOUT: title band, controls strip, ranked rows, method notes */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f2,#0d1510);--card:light-dark(#ffffff,#16211a);--ink:light-dark(#101a13,#eef3ee);
+--muted:light-dark(#5b665e,#9aa89e);--line:light-dark(#dfe5de,#26352b);--turf:#1f7a3f;--turf2:light-dark(#e3efe5,#1c3324);--flag:#d6312b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}.wrap{max-width:980px;margin:0 auto}
+h1,h2,.num{font-family:Oswald,Impact,sans-serif;font-weight:700;letter-spacing:.01em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--turf);color:#fff;background-image:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(255,255,255,.14) calc(10% - 2px) 10%)}
+.hero h1{font-size:clamp(34px,6vw,56px);line-height:1.02;margin:0 0 10px;text-wrap:balance;text-transform:uppercase}
+.hero p{margin:0;max-width:62ch;opacity:.92}
+.top3{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:24px}
+.top3 div{background:rgba(0,0,0,.22);border-radius:12px;padding:14px 16px}
+.top3 .num{font-size:40px;line-height:1}.top3 small{display:block;opacity:.85}
+</style>
+<header class="band hero"><div class="wrap">
+  <h1>Who throws a pick this weekend?</h1>
+  <p>Every projected starting QB in Week 15's Sunday and Monday games, ranked by the chance he throws at least one interception. Data as of <span id="asOf"></span>.</p>
+  <div class="top3" id="top3"></div>
+</div></header>
+
+<style>
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;align-items:end;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+input[type=range]{width:100%;accent-color:var(--turf);height:28px}
+select{width:100%;font:inherit;font-size:16px;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.val{float:right;font-weight:700;color:var(--turf)}
+.hint{font-size:13px;color:var(--muted);margin-top:2px}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;min-height:44px}
+</style>
+<section class="band" style="padding-bottom:0"><div class="wrap controls">
+  <div><label for="w">Defense weight <span class="val" id="wv"></span></label><input id="w" type="range" min="0" max="1" step="0.1" value="0.5"><div class="hint">How much the opponent's interception total counts</div></div>
+  <div><label for="k">Sample-size caution <span class="val" id="kv"></span></label><input id="k" type="range" min="0" max="400" step="25" value="150"><div class="hint">Pulls small samples toward the league rate</div></div>
+  <div><label for="game">Game</label><select id="game"><option value="">All games</option></select></div>
+  <label class="chk"><input type="checkbox" id="hideEst"> Hide QBs with estimated attempts</label>
+</div></section>
+
+<style>
+.board{display:grid;gap:8px;margin-top:4px}
+.row{display:grid;grid-template-columns:44px minmax(0,1fr) 92px;gap:6px 14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.rank{font-family:Oswald,sans-serif;font-size:22px;color:var(--muted);text-align:center}
+.who{font-weight:700;font-size:17px}.who small{font-weight:400;color:var(--muted);font-size:14px;margin-left:6px;white-space:nowrap}
+.pct{font-family:Oswald,sans-serif;font-size:30px;text-align:right;font-variant-numeric:tabular-nums}
+.meter{grid-column:2/4;height:8px;background:var(--turf2);border-radius:99px;overflow:hidden}
+.meter span{display:block;height:100%;background:var(--turf);border-radius:99px;transition:width .3s}
+.row.hot .meter span{background:var(--flag)}.row.hot .pct{color:var(--flag)}
+.meta{grid-column:2/4;font-size:13px;color:var(--muted)}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:1px 8px;border-radius:99px;margin-left:6px;vertical-align:2px;background:var(--flag);color:#fff;white-space:nowrap}
+.pill.est{background:var(--line);color:var(--ink)}
+@media(max-width:600px){.row{grid-template-columns:30px minmax(0,1fr) 70px;padding:12px}.pct{font-size:24px}.meta,.meter{grid-column:1/4}}
+</style>
+<main class="band"><div class="wrap">
+  <h2 style="font-size:28px;margin:0 0 12px;text-transform:uppercase">The board</h2>
+  <div class="board" id="board" aria-live="polite"></div>
+</div></main>
+
+<style>
+.notes{background:var(--card);border-top:1px solid var(--line)}
+.notes h2{font-size:24px;margin:0 0 8px;text-transform:uppercase}
+.notes p,.notes li{color:var(--muted);max-width:75ch}
+code{font-size:14px;overflow-wrap:anywhere}
+footer{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--muted);margin-top:24px}
+</style>
+<section class="band notes"><div class="wrap">
+  <h2>How it's calculated</h2>
+  <ol>
+    <li><strong>QB interception rate:</strong> season INTs ÷ attempts, blended with the league rate (<span id="lg"></span>) so a QB with a few starts isn't judged on one bad game.</li>
+    <li><strong>Opponent defense:</strong> the defense's season interceptions compared with the league average (<span id="avgd"></span> per team), scaled by the defense weight.</li>
+    <li><strong>This game:</strong> expected attempts (his season attempts per game) × rate × defense factor gives expected interceptions λ. The chance of at least one pick is 1 − e<sup>−λ</sup>.</li>
+  </ol>
+  <p>QBs marked <em>est.</em> have only a few starts, so their attempts are estimated at 30 per start. Injury tags come from the depth charts and can change before kickoff. This page is for fun, not betting advice. Sources: CBS Sports passing stats, NFL.com team defense stats, statz.ai depth charts. The JSON version is at <code>/api/picks</code>.</p>
+  <footer><span>Lauren Cornia · University of Arkansas · Cloud final project</span><span id="envInfo">Running locally</span></footer>
+</div></section>
+
+<script src="model.js"></script>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const pct = (p) => Math.round(p * 100) + '%';
+
+  $('asOf').textContent = PickModel.AS_OF;
+  $('lg').textContent = (PickModel.LEAGUE_RATE * 100).toFixed(1) + '% of attempts';
+  $('avgd').textContent = PickModel.AVG_DEF_INT.toFixed(1);
+  PickModel.GAMES.forEach((g) => {
+    const o = document.createElement('option');
+    o.value = g.away + '-' + g.home; o.textContent = g.away + ' @ ' + g.home + ' · ' + g.kick;
+    $('game').appendChild(o);
+  });
+
+  function render() {
+    const w = Number($('w').value), k = Number($('k').value);
+    $('wv').textContent = w.toFixed(1); $('kv').textContent = k + ' att';
+    let rows = PickModel.rank({ defenseWeight: w, priorAttempts: k });
+    $('top3').innerHTML = rows.slice(0, 3).map((r) =>
+      `<div><span class="num">${pct(r.prob)}</span><small>${esc(r.qb)} · ${esc(r.team)} ${r.sep} ${esc(r.opp)}</small></div>`).join('');
+    const game = $('game').value;
+    if (game) { const [a, h] = game.split('-'); rows = rows.filter((r) => r.team === a || r.team === h); }
+    if ($('hideEst').checked) rows = rows.filter((r) => !r.est);
+    const all = PickModel.rank({ defenseWeight: w, priorAttempts: k });
+    $('board').innerHTML = rows.map((r) => {
+      const n = all.indexOf(all.find((x) => x.team === r.team)) + 1;
+      const season = r.est ? `${r.seasonInt} INT in ~${r.seasonAtt || 0} att` : `${r.seasonInt} INT / ${r.seasonAtt} att (${(r.rawRate * 100).toFixed(1)}%)`;
+      return `<div class="row${r.prob >= 0.6 ? ' hot' : ''}">
+        <span class="rank">${n}</span>
+        <span class="who">${esc(r.qb)}${r.tag ? `<span class="pill">${esc(r.tag)}</span>` : ''}${r.est ? '<span class="pill est">est.</span>' : ''}<small>${esc(r.team)} ${r.sep} ${esc(r.opp)} · ${esc(r.kick)}</small></span>
+        <span class="pct">${pct(r.prob)}</span>
+        <div class="meter"><span style="width:${(r.prob * 100).toFixed(1)}%"></span></div>
+        <span class="meta">Season: ${season} · ${esc(r.opp)} defense ${r.defInt} INT (×${r.mult.toFixed(2)}) · expected ${r.lambda.toFixed(2)} INT</span>
+      </div>`;
+    }).join('') || '<p>No quarterbacks match these filters.</p>';
+  }
+
+  ['w', 'k', 'game', 'hideEst'].forEach((id) => $(id).addEventListener('input', render));
+  render();
+
+  fetch('/api/info').then((r) => r.ok ? r.json() : null).then((info) => {
+    if (info && info.cloud) $('envInfo').textContent = 'Environment: ' + info.environment + ' · Cloud: ' + info.cloud;
+  }).catch(() => {});
+}
+</script>
+</body>
+</html>

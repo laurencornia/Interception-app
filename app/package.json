@@ -1,0 +1,15 @@
+{
+  "name": "qb-interception-odds",
+  "version": "1.0.0",
+  "description": "Ranks this weekend's NFL starting quarterbacks by chance of throwing an interception. Final project for Cloud Application and Multi-Cloud Terraform.",
+  "main": "server.js",
+  "author": "Lauren Cornia",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js"
+  }
+}

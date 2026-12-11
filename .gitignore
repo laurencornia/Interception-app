@@ -1,0 +1,15 @@
+# Terraform: never commit state, plans or provider downloads
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfstate.d/
+*.tfplan
+crash.log
+# Zips built for deploys
+app.zip
+terraform/*/build/
+# Node
+node_modules/
+# OS / editor
+.DS_Store
+Thumbs.db
