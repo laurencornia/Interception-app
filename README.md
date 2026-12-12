@@ -185,7 +185,16 @@ The assignment asks us to explain where we think the code could fail, so here is
 ## Deployment status
 
 <!-- STATUS-START -->
-Not deployed yet. `scripts/finish.ps1` fills this section in automatically when it runs.
+**Last updated:** 2026-12-11
+
+- **Node app:** `npm test` passed in `app/`; all model tests passed and the test runner reported the top pick as Josh Allen at 71%.
+- **Azure Terraform:** `terraform init -backend=false` and `terraform validate` passed successfully.
+- **AWS Terraform:** `terraform init -backend=false` and `terraform validate` passed successfully. AWS was written but was **not deployed**.
+- **GCP Terraform:** `terraform init -backend=false` and `terraform validate` passed successfully. GCP was written but was **not deployed**.
+- **Azure region:** No region was selected or changed because Azure deployment could not begin.
+- **Azure live URL:** No live Azure URL was created.
+- **Azure deployment:** Not deployed. Azure CLI was installed, but device-code sign-in could not authenticate the `lcornia@uark.edu` account. Azure CLI later reported that no accounts were available; `az account list` returned “Please run `az login` to access your accounts.” The browser/device flow reported that the account did not have access, so Azure subscription and allowed-region checks could not proceed.
+- **Production:** Intentionally **not deployed**. Only Azure dev would be eligible for deployment, and no Azure resources were created.
 <!-- STATUS-END -->
 
 ---

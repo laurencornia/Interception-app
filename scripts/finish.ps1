@@ -86,7 +86,16 @@ if (-not (Have az)) {
 Step "Signing in to Azure (a browser window will open: use lcornia@uark.edu)"
 az account show 1>$null 2>$null
 if ($LASTEXITCODE -ne 0) { az login --output none }
+# Only ever deploy into the student subscription, never another subscription the
+# account can see (e.g. a university IT subscription).
 az account set --subscription "Azure for Students" 2>$null
+$subName = az account show --query name --output tsv 2>$null
+if ($subName -ne "Azure for Students") {
+  Write-Host "No 'Azure for Students' subscription found (current: '$subName'). Activate it at https://azure.microsoft.com/free/students, run az login, then rerun this script." -ForegroundColor Yellow
+  $notes.Add("Azure deploy not run: the uark.edu account signed in, but no Azure for Students subscription was available (only a university IT subscription, which was intentionally not used).")
+  Write-Status; Push-Repo "Record deployment status" | Out-Null
+  exit 0
+}
 $env:ARM_SUBSCRIPTION_ID = az account show --query id --output tsv
 if (-not $env:ARM_SUBSCRIPTION_ID) {
   $notes.Add("Could not sign in to the Azure for Students subscription, so the Azure deploy was not run.")
