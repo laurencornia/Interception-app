@@ -203,6 +203,5 @@ I built this project with Claude (Anthropic) as an assistant. Claude:
 - wrote the Azure Terraform to match the structure in the class guide (providers/variables/main/outputs, dev/prod tfvars, workspace precondition, F1/B1 SKUs)
 - translated the Azure design into AWS and GCP, choosing the closest managed service on each, and explained the trade-offs in the comments and the mapping table above
 
-<!-- Add your own reflection here, a few sentences in your own words: what worked,
-     what you had to fix or question, what you learned about how the clouds differ,
-     and anything the AI got wrong when you deployed. -->
+
+I used Claude to help my ideas come to life. There were a lot of aspects about building an app that I did not fully understand conceptually or pogram wise. I gave it prompts for what I expected and samples of code I had written myself and then used Claude to help me expand on that to create a fully working interception app. 
